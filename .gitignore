@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# Outputs (large pickle/model files - regenerable)
+irl/outputs/
+irl/outputs_ml-1m/
+
+# LLM caches
+irl/outputs*/llm_cache*/
+irl/outputs*/llm_listwise*/
+
+# Data (too large for GitHub, download separately)
+data/
+
+# Environment
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Duplicate/backup folders
+persona+irl/
+persona+irl.zip
+
+# Junk HTML files
+Analyzed evaluator failures*
+*.html
+
+# Large binary files
+*.pkl
+*.pdf
+*.jpeg
+*.png
+!figures/*.png
