@@ -1,367 +1,292 @@
-# PersonaAgent with GraphRAG: Community-Aware Knowledge Graphs for Personalized LLM
+# GraphRAG-IRL: Personalized Recommendation with Graph-Grounded Inverse Reinforcement Learning and LLM Re-ranking
 
-We propose a novel framework for persona-based language model system, motivated by the need for personalized AI agents that adapt to individual user preferences. In our approach, the agent embodies the user's ``persona`` (e.g. user profile or taste) and is powered by a large language model. To enable the agent to leverage rich contextual information, we introduce a Knowledge-Graph-enhanced Retrieval-Augmented Generation (Graph RAG) mechanism that constructs an LLM-derived graph index of relevant documents and summarizes communities of related information. Our framework generates personalized prompts by combining three key components: (1) a structured summary of the user’s profile, (2) semantically relevant user-specific interactions extracted from the graph, and (3) relevant global interaction patterns identified through graph-based community detection. This dynamic prompt engineering approach allows the agent to maintain consistent persona-aligned behaviors while benefiting from collective knowledge. We demonstrate the system on the LaMP benchmarks such as movie tagging, news categorization and e-commerce product rating. Figures below demonstrate the architecture of our proposed framework and an anecdote of our method.
+## Overview
 
-![Alt Text](./figures/PersonaAgentwGraphRAG.png)
+GraphRAG-IRL is a hybrid recommendation framework that combines **graph-grounded feature construction**, **inverse reinforcement learning (IRL)**, and **persona-guided LLM re-ranking** for personalized recommendation.
 
-![Alt Text](./figures/Anecdote.png)
+The core insight: LLMs are powerful semantic reasoners but unreliable as standalone ranking engines. This framework uses IRL as the primary ranking mechanism, GraphRAG for structured feature grounding, and LLMs as complementary semantic refiners applied only to a high-quality shortlist.
 
-## 📊 Benchmarks & Results
-
-### Dataset Performance
-|                                           | Metrics | Non-Personalized | ReAct | MemBank | PersonaAgent | PersonaAgent  with GraphRAG |
-|:-----------------------------------------:|:-------:|:----------------:|:-----:|:-------:|:------------:|:---------------------------:|
-| LaMP-2N: Personalized News Categorization |   Acc   |       0.660      | 0.639 |  0.741  |     0.796    |            0.804            |
-|                                           |    F1   |       0.386      | 0.381 |  0.456  |     0.532    |            0.591            |
-|    LaMP-2M: Personalized Movie Tagging    |   Acc   |       0.387      | 0.450 |  0.470  |     0.513    |            0.653            |
-|                                           |    F1   |       0.302      | 0.378 |  0.391  |     0.424    |            0.662            |
-|    LaMP-3: Personalized Product Rating    |   MAE   |       0.295      | 0.313 |  0.321  |     0.241    |            0.216            |
-|                                           |   RMSE  |       0.590      | 0.590 |  0.582  |     0.509    |            0.484            |
-
-### LLM Backend Comparison
-![Alt Text](./figures/LLM_comparison.png)
-
-
-## 🌟 Key Features
-
-### 🧠 Enhanced GraphRAG Memory System
-- **Dual-Source Retrieval**: Combines user's personal interactions with relevant community interactions
-- **Task-Aware Content Extraction**: Automatically adapts for news articles vs movie descriptions
-- **Advanced Semantic Context**: Rich personalization context with relevance scoring
-- **Real-time Learning**: Continuously updates user profiles with adaptive feedback
-
-### 🎯 Personalized Intelligence
-- **Multi-Domain Support**: Pre-configured for news categorization, movie tagging and product rating
-- **Community Insights**: Leverages similar users' interactions for better recommendations
-- **Preference Weighting**: Balances personal preferences with global patterns
-- **Context-Rich Prompts**: Enhanced prompts with both personal and community context
-
-### 🔧 Production-Ready Architecture
-- **LLM Integration**: Native support for Ollama, OpenAI, HuggingFace, and custom APIs
-- **Configurable Datasets**: Easy configuration for different domains and tasks
-- **Scalable Processing**: Efficient batch processing with GraphRAG optimization
-- **Comprehensive Evaluation**: Detailed performance analysis and metrics
-
-## 🏗️ System Architecture
-
-```
-PersonaAgent System
-├── Core Components
-│   ├── GraphRAGMemory
-│   │   ├── Dual Retrieval System (User + Global)
-│   │   ├── Task-Aware Content Extraction
-│   │   ├── Advanced Semantic Context
-│   │   └── Community-Based Insights
-│   ├── LLMPersonaAgent (Base)
-│   └── OllamaPersonaAgent (Production)
-├── LLM Integration
-│   ├── OllamaPersonaAgent (Local Models)
-│   ├── OpenAI Integration (GPT Models)
-│   ├── HuggingFace Integration (Open Source)
-│   └── Generic API Support (Custom Endpoints)
-├── Dataset Configuration
-│   ├── News Articles (Category Classification)
-│   ├── Movie Descriptions (Tag Classification)
-│   ├── Custom Dataset Support
-│   └── Data Processing Tools
-└── Demo & Evaluation
-    ├── Configurable Demo System
-    ├── Performance Benchmarking
-    ├── Top User Extraction Tools
-    └── Comprehensive Analytics
-```
-
-## 📋 Requirements
-
-```txt
-Python 3.8+
-numpy>=1.21.0
-scikit-learn>=1.0.0
-networkx>=2.6.0
-requests>=2.25.0
-ollama (optional, for local LLM)
-openai (optional, for GPT models)
-transformers (optional, for HuggingFace)
-torch (optional, for local models)
-```
-
-## 🚀 Quick Start
-
-### Dataset
-We use publicly available data from the [LaMP](https://arxiv.org/abs/2304.11406) benchmark. We followed the data processing steps in [Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning](https://arxiv.org/abs/2402.04401) and the  processed data can be downloaded [here](https://drive.google.com/file/d/1bJ3Rh_sqrw3suwwweFbra5CTV7GVjgxF/view?usp=sharing), unzip it, and place it under the ./data folder
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd PersonaAgent
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Optional: Install Ollama for local LLM support
-# Visit https://ollama.ai/ for installation instructions
-```
-
-### Quick Demo
-
-```bash
-# Run demo with news dataset and Ollama
-cd src
-python news_categorization_demo.py --dataset news --model llama3 --sample-size 10
-
-# List available datasets
-python news_categorization_demo.py --list-datasets
-```
-
-### Production Usage
-
-```python
-from src.llm_integration import AdaptiveOllamaPersonaAgent
-
-# Initialize with task-specific configuration
-agent = AdaptiveOllamaPersonaAgent(
-    categories=["entertainment", "sports", "politics", "technology"],
-    model_name="llama3",
-    ollama_host="http://localhost:11434",
-    task_type="news", 
-    persona_weight=0.4
-)
-
-# Add user interactions
-user_interactions = [
-    {"text": "Concert review", "title": "Music News", "category": "entertainment"},
-    {"text": "Game highlights", "title": "Sports Update", "category": "sports"}
-]
-agent.add_user_interactions("user123", user_interactions)
-
-# Make personalized predictions
-query = "Which category does this article relate to? Article: New smartphone features unveiled."
-prediction, metadata = agent.predict("user123", query)
-
-print(f"Prediction: {prediction}")
-print(f"User interactions: {metadata['semantic_context']['user_interactions']}")
-print(f"Global insights: {metadata['semantic_context']['global_interactions']}")
-```
-
-## 🎯 Enhanced Personalization Features
-
-### Dual-Source Retrieval
-```python
-# Enhanced retrieval provides both sources
-semantic_context = {
-    "user_interactions": [  # User's personal history
-        {"title": "Music Review", "category": "entertainment", "relevance_score": 0.85}
-    ],
-    "global_interactions": [  # Similar users' interactions
-        {"title": "Concert News", "category": "entertainment", "relevance_score": 0.73}
-    ],
-    "category_preferences": {"entertainment": 0.67, "sports": 0.21},
-    "relevant_concepts": ["music", "concert", "album"],
-    "interaction_count": 145
-}
-```
-
-### Enhanced Prompts
-```
-Task: Classify the following article into categories: [politics, entertainment, sports]
-
-Article: Tech company announces AI breakthrough in healthcare
-
-PERSONALIZATION CONTEXT:
-
-Similar articles the user has personally interacted with:
-- "Medical AI Research" (Category: science & technology, Relevance: 0.856)
-
-Similar articles from other users with similar interests:
-- "Healthcare Innovation" (Category: science & technology, Relevance: 0.743)
-
-User's category preferences: science & technology (0.45), business (0.32), politics (0.23)
-
-Relevant concepts from interaction history: AI, healthcare, technology, innovation
-
-User interaction history: 67 total interactions
-
-Based on the article content and user's personal interactions, similar interactions 
-from other users, and relevant concepts as references.
-
-Answer with just the category name.
-```
-
-
-## 🔧 Configuration System
-
-### Dataset Configuration
-```python
-# Built-in datasets
-datasets = {
-    "news": "News Articles (15 categories)",
-}
-
-# Custom dataset configuration
-custom_config = {
-    "name": "Custom Dataset",
-    "categories": ["cat1", "cat2", "cat3"],
-    "data_files": {
-        "train": "custom_train.json",
-        "labels": "custom_labels.json"
-    },
-    "task_type": "custom"
-}
-```
-
-### LLM Backend Configuration
-```python
-# Ollama (Local)
-agent = OllamaPersonaAgent(
-    categories=categories,
-    model_name="llama3",  # or mistral, codellama
-    ollama_host="http://localhost:11434"
-)
-
-# OpenAI
-agent = OpenAIPersonaAgent(
-    categories=categories,
-    model_name="gpt-3.5-turbo",
-    api_key="your-openai-key"
-)
-
-# HuggingFace (Local)
-agent = HuggingFacePersonaAgent(
-    categories=categories,
-    model_name="microsoft/DialoGPT-medium",
-    device="cuda"  # or "cpu"
-)
-```
-
-## 📈 Performance & Evaluation
-
-### Comprehensive Metrics
-```python
-# Run evaluation
-evaluation = agent.evaluate(predictions, labels)
-
-# Results include:
-{
-    "accuracy": 0.8543,
-    "total_examples": 1000,
-    "correct_predictions": 854,
-    "category_stats": {
-        "entertainment": {"precision": 0.92, "recall": 0.88, "support": 150},
-        "politics": {"precision": 0.85, "recall": 0.91, "support": 200}
-    }
-}
-```
-
-### Demo Results Example
-```
-🎯 Prediction Demonstrations:
-
-Example 1:
-User ID: 11762
-Query: Which category does this article relate to among the following categories?...
-Prediction: entertainment ✓
-True label: entertainment
-Top preferences: entertainment (0.73), sports (0.13), travel (0.07)
-
-📈 Running Evaluation:
-Accuracy: 0.8750
-Correct: 7/8
-
-Top Category Performance:
-  entertainment: P=0.900, R=0.850, Support=4
-  politics: P=0.800, R=0.900, Support=4
-```
-
-## 🛠️ Advanced Usage
-
-### Custom Dataset Creation
-```python
-from src.dataset_config import DatasetConfig
-
-config = DatasetConfig(
-    name="Custom News",
-    categories=["tech", "politics", "sports"],
-    data_files={
-        "train": "data/custom_train.json",
-        "labels": "data/custom_labels.json"
-    },
-    id_field="user_id",
-    profile_field="history",
-    text_field="content"
-)
-
-# Use with configurable demo
-python configurable_demo.py --config-file custom_config.json
-```
-
-### Batch Processing
-```python
-# Process large datasets efficiently
-predictions = agent.batch_predict(large_dataset)
-
-# With progress tracking
-for i, example in enumerate(dataset):
-    prediction, metadata = agent.predict(example['id'], example['input'])
-    if i % 100 == 0:
-        print(f"Processed {i} examples")
-```
-
-
-## 🔬 Research & Development
-
-### Current Capabilities
-- ✅ GraphRAG with dual-source retrieval
-- ✅ Task-aware content extraction and processing
-- ✅ Real LLM integration (Ollama, OpenAI, HuggingFace)
-- ✅ Configurable multi-domain support
-- ✅ Community-based personalization insights
-- ✅ Adaptive learning with user feedback
-- ✅ Comprehensive evaluation framework
-
-### Future Enhancements
-- 🔄 **Advanced Embeddings**: Sentence-BERT and domain-specific embeddings
-- 🔄 **Federated Learning**: Privacy-preserving multi-user learning
-- 🔄 **Real-time Adaptation**: Streaming updates and online learning
-- 🔄 **Multi-modal Support**: Image, video, and audio content integration
-- 🔄 **Explainable AI**: Interpretable personalization decisions
-
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/enhancement`)
-3. Make your changes with comprehensive tests
-4. Update documentation as needed
-5. Submit a pull request with detailed description
-
-### Development Guidelines
-- Follow PEP 8 style guidelines
-- Add comprehensive docstrings
-- Include unit tests for new features
-- Update README and documentation
-- Test with multiple LLM backends
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 📚 References & Citations
-
-- [LaMP: When Large Language Models Meet Personalization](https://arxiv.org/abs/2304.11406)
-- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
-- [Graph Neural Networks: A Review of Methods and Applications](https://arxiv.org/abs/1812.08434)
-- [PersonaAgent: When Large Language Model Agents Meet Personalization at Test Time](https://arxiv.org/pdf/2506.06254)
-- [Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning](https://arxiv.org/abs/2402.04401)
-
-## 📞 Contact & Support
-
-- **Issues**: Open an issue on GitHub for bugs or feature requests
-- **Discussions**: Use GitHub Discussions for questions and ideas
+**Key results:**
+- IRL-MLP + GraphRAG improves NDCG@10 by **+15.7%** on MovieLens and **+16.6%** on KuaiRand over supervised baselines
+- IRL and GraphRAG are **superadditive** — combined gain exceeds the sum of individual improvements
+- Persona-guided LLM fusion yields up to **+16.8%** NDCG@10 over IRL-only (MovieLens, Claude Opus 4.6)
 
 ---
 
-**PersonaAgent with GraphRAG** - Advanced personalized content classification through enhanced GraphRAG memory systems, dual-source retrieval, and community insights. Perfect for news categorization, movie recommendations, and custom domain applications.
+## Architecture
 
-*Built with ❤️ for the AI research community*
+![Pipeline Architecture](figures/architecture_pipeline.drawio%20(1).png)
+
+*Overview of the GraphRAG-IRL pipeline: user history → GraphRAG features → IRL reward model → listwise training → top-N selection → persona-guided LLM re-ranking → α-blended recommendation.*
+
+```
+User Interaction History (timestamps, ratings/clicks)
+        │
+        ▼
+┌─────────────────────────────────────────────────────┐
+│  Knowledge Graph Construction                        │
+│  • Item nodes (movies/videos)                        │
+│  • Category nodes (genres/tags)                      │
+│  • Concept nodes (user-generated annotations)        │
+│  • Co-occurrence edges (items sharing ≥2 concepts)   │
+│  • TF-IDF text index over item descriptions          │
+└───────────────────────┬─────────────────────────────┘
+                        │
+        ┌───────────────┴───────────────┐
+        ▼                               ▼
+┌────────────────────┐    ┌──────────────────────────┐
+│ User-Specific       │    │ Community (Global)        │
+│ Retrieval           │    │ Retrieval                 │
+│ • Recent positives  │    │ • Community support       │
+│ • Category dist.    │    │ • Community avg rating    │
+│ • Concept affinity  │    │ • Shared concepts         │
+└────────┬───────────┘    └──────────┬───────────────┘
+         └───────────┬───────────────┘
+                     ▼
+┌─────────────────────────────────────────────────────┐
+│  Feature Engineering (44 base + 4 GraphRAG = 48 dim) │
+│  • User state: genre dist, activity, recency         │
+│  • Candidate: genre vector, popularity               │
+│  • Interaction: cosine similarity                    │
+│  • Graph: TF-IDF sim, community support,             │
+│           shared concepts, community avg rating      │
+└───────────────────────┬─────────────────────────────┘
+                        │
+                        ▼
+┌─────────────────────────────────────────────────────┐
+│  IRL Reward Model (Maximum Entropy IRL)              │
+│  R_θ(s,a) = w₂ᵀ ReLU(W₁ φ(s,a) + b₁) + b₂         │
+│  Listwise softmax training objective                 │
+│  → Top-N shortlist selection                         │
+└───────────────────────┬─────────────────────────────┘
+                        │
+                        ▼
+┌─────────────────────────────────────────────────────┐
+│  Persona-Guided LLM Re-Ranking                       │
+│  • User persona (top categories + recent items)      │
+│  • Community context (neighbor engagement)           │
+│  • Candidate details (title, genres, tags)           │
+│  • IRL confidence signal (high/medium/low)           │
+│  → Listwise ranking of top-N candidates              │
+└───────────────────────┬─────────────────────────────┘
+                        │
+                        ▼
+┌─────────────────────────────────────────────────────┐
+│  α-Blended Score Fusion                              │
+│  score(c) = α · rank_LLM(c) + (1-α) · rank_IRL(c)   │
+│  α tuned per LLM on validation set                   │
+└─────────────────────────────────────────────────────┘
+```
+
+---
+
+## Project Structure
+
+```
+├── README.md                        ← This file
+├── requirements.txt                 ← Python dependencies
+├── figures/                         ← Paper figures
+│   ├── architecture_pipeline.drawio (1).png  ← Pipeline architecture diagram
+│   ├── movie_lens_IRL_LLM_comparison.png     ← Multi-LLM comparison results
+│   ├── movie_lens_alpha_tuning_curves.png    ← Alpha tuning curves
+│   ├── kuairand_score_fusion.png             ← KuaiRand score fusion results
+│   └── kuairand_unified_progression.png      ← KuaiRand model progression
+└── irl/                             ← Implementation
+    ├── config.py                    ← Paths, hyperparameters, dataset selection
+    ├── utils.py                     ← Shared helpers (metrics, I/O)
+    ├── step0_explore_data.py        ← Data exploration and statistics
+    ├── step1_build_trajectories.py  ← Trajectory construction (MDP formulation)
+    ├── step2_build_features.py      ← Behavioral feature engineering (44-dim)
+    ├── step3_supervised_baseline.py ← Pointwise supervised baseline (LogReg)
+    ├── step4_irl_reward.py          ← MaxEnt IRL reward model (Linear + MLP)
+    ├── step5_evaluate.py            ← Evaluation and comparison
+    ├── step6_graphrag_features.py   ← Knowledge graph + GraphRAG features (+4 dim)
+    ├── step7_graphrag_train_eval.py ← IRL+GraphRAG ablation (2×2 design)
+    ├── step8_llm_ranker.py          ← Pointwise LLM scoring with persona prompts
+    ├── step9_improved_llm.py        ← Listwise LLM re-ranking + α-fusion
+    ├── DEV_LOG.md                   ← Development log
+    └── REPORT.md                    ← Results report
+```
+
+---
+
+## Method
+
+### 1. Trajectory Construction (MDP Formulation)
+
+User interaction sequences are modeled as expert demonstrations. Each user's chronological sequence of positively-rated items forms a trajectory τ_u = [(s₀, a₀), ..., (s_T, a_T)] where:
+- **State s_t**: user context at time t (history, preferences, graph context)
+- **Action a_t**: item selected from candidate set
+- **Reward R_θ(s_t, a_t)**: latent function learned from demonstrations
+
+### 2. Heterogeneous Knowledge Graph
+
+A graph G = (V, E) with three node types:
+- **Item nodes**: movies/videos with metadata
+- **Category nodes**: genres or topic tags
+- **Concept nodes**: semantic tags from user annotations (filtered by min frequency)
+
+Three edge types: Item→Category, Item→Concept, Item↔Item (co-occurrence).
+
+### 3. GraphRAG Retrieval
+
+For each user state, two types of context are retrieved:
+- **Individual context**: recent positives, category distribution, concept affinity
+- **Community context**: top-M similar users' engagement (support, avg rating, shared concepts)
+
+### 4. IRL Reward Model
+
+The reward is parameterized as a two-layer MLP trained with a listwise softmax objective (Maximum Entropy IRL). This jointly compares all candidates — unlike pointwise cross-entropy which scores each independently.
+
+### 5. Persona-Guided LLM Re-Ranking
+
+A personalized prompt is constructed containing user persona, community context, candidate details, and IRL confidence signals. The LLM produces a listwise ranking over the top-N shortlist, which is fused with IRL rankings via tunable α-blending.
+
+---
+
+## Datasets
+
+| Statistic | MovieLens ml-latest-small | KuaiRand-Pure |
+|-----------|--------------------------|---------------|
+| Users | 608 | 10,877 |
+| Items | 2,269 | 6,508 |
+| Positive interactions | 41K | 434K |
+| Feedback type | Rating ≥ 4 | Click |
+| Concept nodes | 514 | 46 |
+| Graph edges | 9,369 | 5,322+ |
+
+Data split: time-based leave-last-two-out per user. Evaluation uses 1 positive + 99 random negatives (100-candidate ranking task).
+
+---
+
+## Results
+
+### IRL + GraphRAG (No LLM)
+
+| Dataset | Method | HR@10 | NDCG@10 | MRR | Δ NDCG@10 |
+|---------|--------|-------|---------|-----|-----------|
+| MovieLens | Supervised (LogReg) | 0.393 | 0.223 | 0.195 | — |
+| MovieLens | IRL-MLP | 0.415 | 0.237 | 0.206 | +6.3% |
+| MovieLens | **IRL-MLP + GraphRAG** | **0.452** | **0.258** | **0.221** | **+15.7%** |
+| KuaiRand | Supervised (LogReg) | 0.548 | 0.301 | 0.246 | — |
+| KuaiRand | IRL-MLP | 0.589 | 0.336 | 0.279 | +11.6% |
+| KuaiRand | **IRL-MLP + GraphRAG** | **0.613** | **0.351** | **0.289** | **+16.6%** |
+
+### Multi-LLM Comparison (MovieLens, α-fusion)
+
+| LLM | α | HR@10 | NDCG@10 | Δ over IRL |
+|-----|---|-------|---------|------------|
+| None (IRL only) | — | .515 | .292 | — |
+| GPT-5.2 | 0.6 | .515 | .296 | +1.4% |
+| Qwen3-235B | 0.4 | .521 | .300 | +2.7% |
+| DeepSeek | 0.7 | .536 | .305 | +4.5% |
+| Claude Opus 4.6 | 0.8 | .576 | .341 | +16.8% |
+
+![LLM Comparison](figures/movie_lens_IRL_LLM_comparison.png)
+
+*Performance comparison across multiple LLM providers with tuned α-fusion. Stronger LLMs earn higher α weight, and all improve over the IRL-only baseline.*
+
+![Alpha Tuning Curves](figures/movie_lens_alpha_tuning_curves.png)
+
+*Alpha tuning curves showing optimal fusion weight per LLM on the MovieLens validation set.*
+
+### KuaiRand Results
+
+![KuaiRand Score Fusion](figures/kuairand_score_fusion.png)
+
+*Score fusion results on KuaiRand-Pure across LLM providers, showing consistent +4–6% NDCG@10 gains with boost-only filtering.*
+
+![KuaiRand Progression](figures/kuairand_unified_progression.png)
+
+*Unified progression of model performance on KuaiRand from baseline through IRL, GraphRAG, and LLM fusion stages.*
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+```bash
+pip install -r requirements.txt
+```
+
+### Running the Pipeline
+
+```bash
+cd irl/
+
+# Step 0: Explore raw data
+python step0_explore_data.py
+
+# Step 1: Build trajectories (expert demonstrations)
+python step1_build_trajectories.py
+
+# Step 2: Build behavioral features (44-dim)
+python step2_build_features.py
+
+# Step 3: Train supervised baseline (LogReg)
+python step3_supervised_baseline.py
+
+# Step 4: Train IRL reward model (Linear + MLP)
+python step4_irl_reward.py
+
+# Step 5: Evaluate Phase 0 results
+python step5_evaluate.py
+
+# Step 6: Build knowledge graph + GraphRAG features (+4 dim → 48 total)
+python step6_graphrag_features.py
+
+# Step 7: Train and evaluate IRL+GraphRAG (2×2 ablation)
+python step7_graphrag_train_eval.py
+
+# Step 8: LLM pointwise scoring (requires API key)
+python step8_llm_ranker.py
+
+# Step 9: Listwise LLM re-ranking + α-fusion
+python step9_improved_llm.py
+```
+
+### Configuration
+
+Edit `irl/config.py` to:
+- Switch datasets: set `DATASET = "ml-latest-small"` or `"ml-1m"`
+- Configure LLM: set `OPENAI_API_KEY` env variable and adjust `LLM_MODEL`
+- Tune hyperparameters: IRL learning rate, hidden dim, epochs, etc.
+
+---
+
+## Key Design Principles
+
+1. **IRL as primary ranker**: The listwise softmax objective jointly compares all candidates, providing calibrated rankings that pointwise methods cannot achieve.
+
+2. **GraphRAG for feature grounding**: Graph-derived features (community support, shared concepts) are *relative* signals — most informative when compared across candidates. IRL's listwise objective naturally exploits these relative differences.
+
+3. **LLMs as refiners, not replacers**: LLMs provide complementary semantic judgments on a high-quality shortlist. The adaptive α-fusion ensures the pipeline never degrades below the IRL baseline regardless of LLM quality.
+
+4. **Superadditivity by design**: Rich features alone are insufficient without a ranking objective that can leverage them. The IRL+GraphRAG combination exceeds the sum of individual contributions because the listwise objective amplifies relative graph signals.
+
+---
+
+## Evaluation Metrics
+
+- **HR@K (Hit Rate)**: fraction of test samples where the positive item appears in top-K
+- **NDCG@K (Normalized Discounted Cumulative Gain)**: position-aware metric rewarding higher-ranked positives
+- **MRR (Mean Reciprocal Rank)**: average of 1/rank of the positive item
+
+---
+
+## Citation
+
+```
+@inproceedings{graphrag-irl-2026,
+  title={GraphRAG-IRL: Personalized Recommendation with Graph-Grounded Inverse Reinforcement Learning and LLM Re-ranking},
+  booktitle={RecSys '26},
+  year={2026}
+}
+```
+
+---
+
+## License
+
+Research code for academic use.
